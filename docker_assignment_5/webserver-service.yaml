@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: webserver-service
+spec:
+  selector:
+    app: webserver
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30080     # accessible from host at localhost:30080
+  type: NodePort        # NodePort = accessible outside the cluster

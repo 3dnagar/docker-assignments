@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepak | DevOps & Adrenaline</title>
+    <style>
+        :root {
+            --primary: #FF4C29; /* Energetic Orange for Biking/Action */
+            --dark: #082032;    /* Deep Navy Background */
+            --card: #2C394B;    /* Card Background */
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1cb5e0 0%, #000851 100%);
+            width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            padding: 40px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background-color: var(--card);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-bottom: 5px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(255, 76, 41, 0.2);
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            margin-top: auto;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            background-color: #000;
+            font-family: monospace;
+            color: #0f0;
+        }
+
+        /* Animation */
+        @keyframes pedal {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Deepak</h1>
+        <div class="subtitle">DevOps Engineer • Rider • Athlete</div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="icon">🐳</div>
+            <h2>Dockerizing</h2>
+            <p>Building scalable containers and orchestrating seamless deployments. Currently mastering the art of the <code>Dockerfile</code>.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">💪</div>
+            <h2>Gym & Fitness</h2>
+            <p>Discipline in the code, discipline in the gym. Pushing limits and setting new PRs every week.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🏍️</div>
+            <h2>Biking</h2>
+            <p>Exploring the world on two wheels. Whether it's a long highway ride or a city sprint, I love the freedom of the road.</p>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        Server Status: ONLINE | Port: 8080 | Container ID: <span id="container-id">Loading...</span>
+    </div>
+
+    <script>
+        // Simple script to simulate fetching a container ID
+        document.getElementById('container-id').innerText = Math.random().toString(36).substring(7).toUpperCase();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+# Attendance Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: attendance-service
+spec:
+  selector:
+    app: attendance
+  ports:
+  - port: 8081
+    targetPort: 8081
+  type: ClusterIP
+---
+# Salary Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: salary-service
+spec:
+  selector:
+    app: salary
+  ports:
+  - port: 8082
+    targetPort: 8082
+  type: ClusterIP
+---
+# Employee Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee-service
+spec:
+  selector:
+    app: employee
+  ports:
+  - port: 8083
+    targetPort: 8083
+  type: ClusterIP
+---
+# Frontend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+spec:
+  selector:
+    app: frontend
+  ports:
+  - port: 5000
+    targetPort: 5000
+  type: ClusterIP

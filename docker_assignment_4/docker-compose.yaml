@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  empms-db:
+    image: mysql:5.7
+    container_name: docker_assignment_4-empms-db-1
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: attendance_db
+    networks:
+      - ot-microservices
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  # FIX: Named 'empms-es' to match the DNS lookup expected by the code
+  empms-es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.6
+    container_name: empms-es
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    networks:
+      - ot-microservices
+
+  empms-attendance:
+    image: 3dnagar/attendance:v1
+    container_name: docker_assignment_4-empms-attendance-1
+    depends_on:
+      - empms-db
+    networks:
+      - ot-microservices
+    # FIX: Patches config.yaml and ensures correct module loading
+    entrypoint: 
+      - "sh"
+      - "-c"
+      - "sed -i 's/172.17.0.6/empms-db/g' /app/config/config.yaml && PYTHONPATH=/attendance gunicorn --bind 0.0.0.0:8081 --timeout 90 attendance_api:app"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.attendance.rule=Host(`ot-microservices.opstree.com`) && PathPrefix(`/attendance/`)"
+      - "traefik.http.services.attendance.loadbalancer.server.port=8081"
+
+  empms-employee:
+    image: 3dnagar/employee:v1
+    container_name: docker_assignment_4-empms-employee-1
+    depends_on:
+      - empms-es
+    networks:
+      - ot-microservices
+    # FIX: Aggressive Spring Boot overrides for Elasticsearch connectivity
+    environment:
+      - SPRING_DATA_ELASTICSEARCH_CLUSTER_NODES=empms-es:9200
+      - ELASTICSEARCH_HOST=empms-es
+      - ELASTICSEARCH_PORT=9200
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.employee.rule=Host(`ot-microservices.opstree.com`) && PathPrefix(`/employee/`)"
+      - "traefik.http.services.employee.loadbalancer.server.port=8083"
+
+  empms-salary:
+    image: 3dnagar/salary:v1
+    container_name: docker_assignment_4-empms-salary-1
+    depends_on:
+      - empms-es
+    networks:
+      - ot-microservices
+    # FIX: Overriding the hardcoded 172.17.0.3 IP via environment variables
+    environment:
+      - SPRING_DATA_ELASTICSEARCH_CLUSTER_NODES=empms-es:9200
+      - ELASTICSEARCH_HOST=empms-es
+      - ELASTICSEARCH_PORT=9200
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.salary.rule=Host(`ot-microservices.opstree.com`) && PathPrefix(`/salary/`)"
+      - "traefik.http.services.salary.loadbalancer.server.port=8080"
+
+  empms-frontend:
+    image: 3dnagar/frontend:v1
+    container_name: docker_assignment_4-empms-frontend-1
+    networks:
+      - ot-microservices
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`ot-microservices.opstree.com`) && PathPrefix(`/`)"
+
+  traefik:
+    image: traefik:v2.9
+    container_name: docker_assignment_4-empms-traefik-1
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8090:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - ot-microservices
+
+networks:
+  ot-microservices:
+    driver: bridge
+
+volumes:
+  mysql-data:

@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attendance-mysql-pod
+  labels:
+    app: attendance-mysql
+spec:
+  containers:
+
+  - name: mysql
+    image: mariadb:10.6
+    imagePullPolicy: IfNotPresent
+    args:
+      - "--innodb-buffer-pool-size=64M"
+      - "--max-connections=20"
+      - "--performance-schema=OFF"
+      - "--innodb-log-file-size=16M"
+    env:
+    - name: MYSQL_ROOT_PASSWORD
+      value: "password"
+    - name: MYSQL_DATABASE
+      value: "attendancedb"
+    ports:
+    - containerPort: 3306
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "250m"
+      limits:
+        memory: "256Mi"
+        cpu: "500m"
+
+  - name: attendance
+    image: attendance:v1        # same v1 image — no rebuild needed!
+    imagePullPolicy: Never
+    ports:
+    - containerPort: 8081
+    env:
+    - name: CONFIG_FILE
+      value: "/app/config.yaml"
+    volumeMounts:
+    - name: config-volume
+      mountPath: /app/config.yaml   # overwrites baked-in config.yaml
+      subPath: config.yaml
+
+  volumes:
+  - name: config-volume
+    configMap:
+      name: attendance-config       # pulls from our ConfigMap

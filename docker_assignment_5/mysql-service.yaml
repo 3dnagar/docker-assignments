@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service    # ← THIS must match config.yaml host: "mysql-service:3306"
+
+spec:
+  selector:
+    app: mysql           # ← finds pods with label "app: mysql" — matches our mysql-pod
+
+  ports:
+  - port: 3306           # port the Service exposes
+    targetPort: 3306     # port on the pod it forwards to
+
+  type: ClusterIP        # internal only — not accessible from outside cluster

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: salary-pod
+  labels:
+    app: salary
+
+spec:
+  containers:
+  - name: salary
+    image: salary:v1
+    imagePullPolicy: Never
+
+    ports:
+    - containerPort: 8082
+
+    env:
+    - name: CONFIG_FILE
+      value: "/app/config.yaml"
